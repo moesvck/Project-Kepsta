@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="id" class="scroll-smooth dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kerjasama Lahan & BMN - SAPA TVRI Sumut</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              darkBg: "#050508",
+              darkCard: "#0E0E18",
+              brandViolet: "#7C3AED",
+              brandCyan: "#06B6D4",
+              brandPink: "#EC4899",
+              mutedText: "#9CA3AF",
+            },
+            fontFamily: {
+              sans: ["Plus Jakarta Sans", "sans-serif"],
+              display: ["Space Grotesk", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="stylesheet" href="../style.css" />
+    <style>
+      .form-input {
+        width: 100%;
+        padding: 0.875rem 1.25rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 0.75rem;
+        color: white;
+        outline: none;
+        font-size: 0.875rem;
+        transition: all 0.2s;
+      }
+      .form-input:hover {
+        border-color: rgba(255, 255, 255, 0.25);
+      }
+      .form-input:focus {
+        border-color: #7c3aed;
+        box-shadow: 0 0 0 1px #7c3aed;
+      }
+      .form-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #9ca3af;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .form-label .required {
+        color: #ec4899;
+      }
+      .form-select {
+        width: 100%;
+        padding: 0.875rem 1.25rem;
+        background: #0e0e18;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 0.75rem;
+        color: white;
+        outline: none;
+        font-size: 0.875rem;
+        transition: all 0.2s;
+      }
+      .form-select:hover {
+        border-color: rgba(255, 255, 255, 0.25);
+      }
+      .form-select:focus {
+        border-color: #7c3aed;
+      }
+      .form-textarea {
+        width: 100%;
+        padding: 0.875rem 1.25rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 0.75rem;
+        color: white;
+        outline: none;
+        font-size: 0.875rem;
+        transition: all 0.2s;
+        resize: none;
+      }
+      .form-textarea:hover {
+        border-color: rgba(255, 255, 255, 0.25);
+      }
+      .form-textarea:focus {
+        border-color: #7c3aed;
+      }
+      .btn-submit {
+        width: 100%;
+        padding: 1rem 0;
+        background: #7c3aed;
+        color: white;
+        font-weight: 800;
+        border-radius: 0.75rem;
+        font-size: 0.875rem;
+        transition: all 0.3s;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+      }
+      .btn-submit:hover {
+        background: rgba(124, 58, 237, 0.9);
+      }
+      .btn-submit:disabled {
+        opacity: 0.5;
+      }
+      .btn-submit:hover {
+        box-shadow: 0 0 30px rgba(124, 58, 237, 0.25);
+      }
+    </style>
+  </head>
+  <body class="bg-darkBg text-white antialiased overflow-x-hidden relative">
+    <nav
+      class="fixed top-0 left-0 w-full z-50 bg-darkBg/80 backdrop-blur-lg border-b border-white/5 py-4 shadow-2xl"
+    >
+      <div class="max-w-7xl mx-auto px-6 flex justify-between items-center">
+        <a
+          href="../index.html"
+          class="flex items-center gap-2 text-2xl font-bold font-display tracking-wide group"
+        >
+          <span
+            class="bg-gradient-to-r from-brandViolet to-brandCyan p-2 rounded-xl text-white group-hover:rotate-6 transition-transform duration-300"
+          >
+            <i class="fa-solid fa-shapes"></i>
+          </span>
+          <span>S A P A<span class="text-brandCyan"> sumut</span></span>
+        </a>
+        <a
+          href="../index.html"
+          class="text-gray-400 hover:text-white transition-all duration-200 text-sm"
+        >
+          <i class="fa-solid fa-arrow-left mr-2"></i> Kembali
+        </a>
+      </div>
+    </nav>
+
+    <main class="pt-32 pb-20 px-6 relative z-10">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-12 reveal-item">
+          <span
+            class="text-brandViolet font-semibold text-xs uppercase tracking-widest bg-brandViolet/10 px-4 py-1.5 rounded-full border border-brandViolet/20"
+          >
+            LAYANAN 6
+          </span>
+          <h1
+            class="text-3xl md:text-5xl font-extrabold font-display mt-4 mb-4 text-white"
+          >
+            Kerjasama Lahan, Bangunan & BMN
+          </h1>
+          <p class="text-mutedText max-w-2xl mx-auto leading-relaxed">
+            Layanan kerjasama pemanfaatan lahan, bangunan, dan Barang Milik
+            Negara untuk kegiatan usaha produktif.
+          </p>
+        </div>
+
+        <div
+          class="glassmorphism p-8 md:p-12 rounded-3xl relative overflow-hidden"
+        >
+          <form
+            class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-6 text-left"
+          >
+            <!-- Identitas -->
+            <div class="md:col-span-2">
+              <h3
+                class="text-lg font-bold font-display text-white mb-4 border-b border-white/10 pb-3"
+              >
+                <i class="fa-solid fa-user text-brandViolet mr-2"></i> Identitas
+                Pemohon
+              </h3>
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label class="form-label"
+                >Nama Lengkap / Perusahaan
+                <span class="required">*</span></label
+              >
+              <input
+                type="text"
+                required
+                placeholder="Contoh: PT Bangun Nusantara"
+                class="form-input"
+              />
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label class="form-label"
+                >Alamat Email <span class="required">*</span></label
+              >
+              <input
+                type="email"
+                required
+                placeholder="Contoh: info@perusahaan.com"
+                class="form-input"
+              />
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label class="form-label">Nomor Telepon / WhatsApp</label>
+              <input
+                type="tel"
+                placeholder="Contoh: 0812-3456-7890"
+                class="form-input"
+              />
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label class="form-label"
+                >Bentuk Badan Usaha <span class="required">*</span></label
+              >
+              <select required class="form-select">
+                <option value="">Pilih bentuk usaha...</option>
+                <option value="pt">PT (Perseroan Terbatas)</option>
+                <option value="cv">CV (Commanditaire Vennootschap)</option>
+                <option value="firma">Firma</option>
+                <option value="koperasi">Koperasi</option>
+                <option value="bumn">BUMN</option>
+                <option value="perusahaan">Perusahaan Perseorangan</option>
+                <option value="instansi">Instansi Pemerintah</option>
+                <option value="lainnya">Lainnya</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label class="form-label">Alamat Kantor</label>
+              <input
+                type="text"
+                placeholder="Contoh: Jl. Sudirman No. 123, Medan"
+                class="form-input"
+              />
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label class="form-label">NPWP Perusahaan</label>
+              <input
+                type="text"
+                placeholder="Contoh: 01.234.567.8-901.000"
+                class="form-input"
+              />
+            </div>
+
+            <!-- Detail Kerjasama -->
+            <div class="md:col-span-2 mt-4">
+              <h3
+                class="text-lg font-bold font-display text-white mb-4 border-b border-white/10 pb-3"
+              >
+                <i class="fa-solid fa-building text-brandViolet mr-2"></i>
+                Detail Kerjasama Aset
+              </h3>
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label class="form-label"
+                >Jenis Aset yang Diminta <span class="required">*</span></label
+              >
+              <select required class="form-select">
+                <option value="">Pilih jenis aset...</option>
+                <option value="lahan">Lahan / Tanah</option>
+                <option value="bangunan">Bangunan / Gedung</option>
+                <option value="keduanya">Lahan & Bangunan</option>
+                <option value="bmn">Barang Milik Negara (BMN)</option>
+                <option value="lainnya">Lainnya</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label class="form-label"
+                >Lokasi Aset <span class="required">*</span></label
+              >
+              <input
+                type="text"
+                required
+                placeholder="Contoh: Jl. Putri Hijau, Medan"
+                class="form-input"
+              />
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label class="form-label"
+                >Luas / Spesifikasi Aset <span class="required">*</span></label
+              >
+              <input
+                type="text"
+                required
+                placeholder="Contoh: 500 m² / 2 lantai"
+                class="form-input"
+              />
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label class="form-label"
+                >Periode Kerjasama <span class="required">*</span></label
+              >
+              <select required class="form-select">
+                <option value="">Pilih periode...</option>
+                <option value="1-bulan">1 Bulan</option>
+                <option value="3-bulan">3 Bulan</option>
+                <option value="6-bulan">6 Bulan</option>
+                <option value="1-tahun">1 Tahun</option>
+                <option value="2-tahun">2 Tahun</option>
+                <option value="3-tahun">3 Tahun</option>
+                <option value="custom">Kustom</option>
+              </select>
+            </div>
+
+            <div class="md:col-span-2 flex flex-col gap-2">
+              <label class="form-label"
+                >Maksud & Tujuan <span class="required">*</span></label
+              >
+              <textarea
+                rows="3"
+                required
+                placeholder="Jelaskan maksud dan tujuan kerjasama pemanfaatan aset..."
+                class="form-textarea"
+              ></textarea>
+            </div>
+
+            <div class="md:col-span-2 flex flex-col gap-2">
+              <label class="form-label"
+                >Rencana Penggunaan <span class="required">*</span></label
+              >
+              <textarea
+                rows="4"
+                required
+                placeholder="Uraikan rencana penggunaan aset secara detail..."
+                class="form-textarea"
+              ></textarea>
+            </div>
+
+            <div class="md:col-span-2 flex flex-col gap-2">
+              <label class="form-label">Proposal Kerjasama (Opsional)</label>
+              <input
+                type="file"
+                accept=".pdf,.doc,.docx"
+                class="form-input file:text-white file:bg-brandViolet file:border-0 file:rounded-lg file:px-4 file:py-2 file:text-sm file:font-semibold file:cursor-pointer"
+              />
+              <p class="text-[10px] text-mutedText mt-1">
+                * Upload proposal kerjasama jika tersedia
+              </p>
+            </div>
+
+            <div class="md:col-span-2 flex flex-col gap-2">
+              <label class="form-label"
+                >Narahubung <span class="required">*</span></label
+              >
+              <input
+                type="text"
+                required
+                placeholder="Nama kontak person yang dapat dihubungi"
+                class="form-input"
+              />
+            </div>
+
+            <!-- Dokumen -->
+            <div class="md:col-span-2 mt-4">
+              <h3
+                class="text-lg font-bold font-display text-white mb-4 border-b border-white/10 pb-3"
+              >
+                <i class="fa-solid fa-paperclip text-brandViolet mr-2"></i>
+                Dokumen Pendukung
+              </h3>
+            </div>
+
+            <div class="md:col-span-2 flex flex-col gap-2">
+              <label class="form-label"
+                >Surat Permohonan (PDF) <span class="required">*</span></label
+              >
+              <input
+                type="file"
+                accept=".pdf"
+                required
+                class="form-input file:text-white file:bg-brandViolet file:border-0 file:rounded-lg file:px-4 file:py-2 file:text-sm file:font-semibold file:cursor-pointer"
+              />
+            </div>
+
+            <div class="md:col-span-2 flex flex-col gap-2">
+              <label class="form-label"
+                >Kartu Identitas / SIUP (PDF/JPG)
+                <span class="required">*</span></label
+              >
+              <input
+                type="file"
+                accept=".pdf,.jpg,.jpeg,.png"
+                required
+                class="form-input file:text-white file:bg-brandViolet file:border-0 file:rounded-lg file:px-4 file:py-2 file:text-sm file:font-semibold file:cursor-pointer"
+              />
+            </div>
+
+            <div class="md:col-span-2 flex flex-col gap-2">
+              <label class="form-label"
+                >Dokumen Pendukung Lainnya (Opsional)</label
+              >
+              <input
+                type="file"
+                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                class="form-input file:text-white file:bg-brandViolet file:border-0 file:rounded-lg file:px-4 file:py-2 file:text-sm file:font-semibold file:cursor-pointer"
+              />
+            </div>
+
+            <!-- Submit -->
+            <div class="md:col-span-2 mt-6">
+              <button type="submit" class="btn-submit">
+                Kirim Permohonan Kerjasama Aset
+                <i class="fa-solid fa-paper-plane text-xs"></i>
+              </button>
+              <p class="text-[10px] text-mutedText text-center mt-4">
+                <i class="fa-solid fa-lock text-xs mr-1"></i>
+                Data Anda aman dan tidak akan disebarluaskan.
+                <span class="text-brandCyan">TVRI Sumatera Utara</span>
+                berkomitmen menjaga kerahasiaan data pribadi Anda.
+              </p>
+            </div>
+
+            <!-- Informasi -->
+            <div
+              class="md:col-span-2 mt-6 p-4 bg-white/5 rounded-xl border border-white/10"
+            >
+              <h4 class="text-sm font-bold text-white mb-2">
+                <i class="fa-solid fa-info-circle text-brandViolet mr-2"></i>
+                Informasi Layanan
+              </h4>
+              <div
+                class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-mutedText"
+              >
+                <div>
+                  <span class="text-white font-semibold">Jangka Waktu:</span
+                  ><br />
+                  Maksimal 5 hari kerja
+                </div>
+                <div>
+                  <span class="text-white font-semibold">Biaya:</span><br />
+                  Sesuai PNBP LPP TVRI
+                </div>
+                <div>
+                  <span class="text-white font-semibold">Produk:</span><br />
+                  Kerjasama Aset LPP TVRI
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <footer
+      class="py-8 border-t border-white/5 bg-[#030305] relative z-10 px-6"
+    >
+      <div class="max-w-7xl mx-auto text-center text-xs text-gray-600">
+        <p>
+          © 2026 IT TEKNIK TVRI Sumatera Utara - Sistem Aplikasi Publik &
+          Aspirasi
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const observerOptions = {
+          threshold: 0.08,
+          rootMargin: "0px 0px -50px 0px",
+        };
+        const revealObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("reveal-active");
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        }, observerOptions);
+        document
+          .querySelectorAll(".reveal-item")
+          .forEach((el) => revealObserver.observe(el));
+      });
+    </script>
+  </body>
+</html>

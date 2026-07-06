@@ -1,0 +1,1393 @@
+<!doctype html>
+<html lang="id" class="scroll-smooth dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SAPA - Sistem Aplikasi Publik & Aspirasi TVRI Sumut</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              darkBg: "#050508",
+              darkCard: "#0E0E18",
+              lightBg: "#f5f5f7",
+              lightCard: "#ffffff",
+              brandViolet: "#7C3AED",
+              brandCyan: "#06B6D4",
+              brandPink: "#EC4899",
+              mutedText: "#9CA3AF",
+              darkText: "#1a1a2e",
+            },
+            fontFamily: {
+              sans: ["Plus Jakarta Sans", "sans-serif"],
+              display: ["Space Grotesk", "sans-serif"],
+            },
+            boxShadow: {
+              "glow-violet": "0 0 30px rgba(124, 58, 237, 0.25)",
+              "glow-cyan": "0 0 30px rgba(6, 182, 212, 0.25)",
+              "glow-pink": "0 0 30px rgba(236, 72, 153, 0.25)",
+            },
+            animation: {
+              "float-slow": "float 8s ease-in-out infinite",
+              "float-fast": "float 4s ease-in-out infinite",
+              "pulse-glow": "pulseGlow 6s ease-in-out infinite",
+              "grid-move": "gridMove 24s linear infinite",
+              "fade-in": "fadeIn 0.5s ease-out",
+              "scale-up": "scaleUp 0.4s ease-out",
+            },
+            keyframes: {
+              float: {
+                "0%, 100%": { transform: "translateY(0)" },
+                "50%": { transform: "translateY(-15px)" },
+              },
+              pulseGlow: {
+                "0%, 100%": { opacity: 0.15, transform: "scale(1)" },
+                "50%": { opacity: 0.35, transform: "scale(1.1)" },
+              },
+              gridMove: {
+                "0%": { "background-position": "0px 0px" },
+                "100%": { "background-position": "0px 40px" },
+              },
+              fadeIn: {
+                "0%": { opacity: "0" },
+                "100%": { opacity: "1" },
+              },
+              scaleUp: {
+                "0%": { transform: "scale(0.8)", opacity: "0" },
+                "100%": { transform: "scale(1)", opacity: "1" },
+              },
+            },
+          },
+        },
+      };
+    </script>
+
+    <script
+      src="https://unpkg.com/react@18/umd/react.production.min.js"
+      crossorigin
+    ></script>
+    <script
+      src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"
+      crossorigin
+    ></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <link rel="stylesheet" href="style.css" />
+
+    <style>
+      /* Modal overlay styles */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: fadeIn 0.3s ease-out;
+      }
+      .modal-overlay.closing {
+        animation: fadeOut 0.3s ease-in forwards;
+      }
+      .modal-content {
+        max-width: 90%;
+        width: 520px;
+        max-height: 90vh;
+        overflow-y: auto;
+        animation: scaleUp 0.4s ease-out;
+        border-radius: 20px;
+        background: rgba(14, 14, 24, 0.95);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+      }
+      .modal-content.light {
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid rgba(0, 0, 0, 0.08);
+      }
+      .modal-content img {
+        border-radius: 12px;
+        width: 100%;
+        height: auto;
+        object-fit: cover;
+      }
+      @keyframes fadeOut {
+        from {
+          opacity: 1;
+        }
+        to {
+          opacity: 0;
+        }
+      }
+
+      /* Dark mode toggle button */
+      .theme-toggle {
+        position: relative;
+        width: 52px;
+        height: 28px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        padding: 2px;
+      }
+      .theme-toggle .toggle-ball {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #7c3aed;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        color: white;
+      }
+      .theme-toggle.light {
+        background: rgba(124, 58, 237, 0.2);
+        border-color: rgba(124, 58, 237, 0.3);
+      }
+      .theme-toggle.light .toggle-ball {
+        transform: translateX(24px);
+        background: #f5f5f7;
+        color: #1a1a2e;
+      }
+      .theme-toggle .toggle-ball i {
+        transition: all 0.3s ease;
+      }
+
+      /* Light mode overrides - perbaiki dengan menghapus escape character */
+      html.light .bg-darkBg {
+        background: #f5f5f7;
+      }
+      html.light .text-white {
+        color: #1a1a2e;
+      }
+      html.light .glassmorphism {
+        background: rgba(255, 255, 255, 0.7);
+        border: 1px solid rgba(0, 0, 0, 0.06);
+      }
+      html.light .bg-darkCard {
+        background: #ffffff;
+      }
+      html.light .border-white\/5 {
+        border-color: rgba(0, 0, 0, 0.05);
+      }
+      html.light .border-white\/10 {
+        border-color: rgba(0, 0, 0, 0.08);
+      }
+      html.light .bg-white\/5 {
+        background: rgba(0, 0, 0, 0.03);
+      }
+      html.light .bg-white\/10 {
+        background: rgba(0, 0, 0, 0.06);
+      }
+      html.light .bg-white\/\[0\.01\] {
+        background: rgba(0, 0, 0, 0.02);
+      }
+      html.light .bg-\[\#030305\] {
+        background: #f0f0f3;
+      }
+      html.light .text-gray-400 {
+        color: #6b6b80;
+      }
+      html.light .text-gray-500 {
+        color: #8888a0;
+      }
+      html.light .text-gray-600 {
+        color: #666680;
+      }
+      html.light .bg-brandViolet\/10 {
+        background: rgba(124, 58, 237, 0.08);
+      }
+      html.light .bg-brandCyan\/10 {
+        background: rgba(6, 182, 212, 0.08);
+      }
+      html.light .bg-brandPink\/10 {
+        background: rgba(236, 72, 153, 0.08);
+      }
+      html.light .bg-emerald-400\/10 {
+        background: rgba(52, 211, 153, 0.1);
+      }
+      html.light .bg-darkCard.border {
+        background: #ffffff;
+      }
+      html.light .modal-content {
+        background: rgba(255, 255, 255, 0.95);
+      }
+      html.light .modal-content .text-white {
+        color: #1a1a2e;
+      }
+      html.light .modal-content .text-mutedText {
+        color: #6b6b80;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-darkBg text-white antialiased overflow-x-hidden relative dark"
+  >
+    <!-- Kontainer utama untuk rendering React -->
+    <div id="root"></div>
+
+    <!-- Script React JSX -->
+    <script type="text/babel">
+      const { useState, useEffect } = React;
+
+      // --- DATA SOSIAL MEDIA ---
+      const SOCIAL_MEDIA = [
+        {
+          name: "Instagram",
+          icon: "fa-brands fa-instagram",
+          url: "https://www.instagram.com/tvrisumaterautara/",
+        },
+        {
+          name: "Tiktok",
+          icon: "fa-brands fa-tiktok",
+          url: "https://www.tiktok.com/@tvrisumaterautara",
+        },
+        {
+          name: "Youtube",
+          icon: "fa-brands fa-youtube",
+          url: "https://www.youtube.com/@tvrisumaterautara",
+        },
+        {
+          name: "Facebook",
+          icon: "fa-brands fa-facebook",
+          url: "https://www.facebook.com/tvrisumaterautara",
+        },
+      ];
+
+      // --- DATA LAYANAN (9 Layanan) ---
+      const SERVICES = [
+        {
+          id: "pengisian-acara",
+          title: "Pengisian Acara Siaran",
+          desc: "Layanan permohonan pengisian acara siaran untuk mengisi program siaran TVRI Sumatera Utara dengan konten yang informatif dan mendidik.",
+          icon: "fa-solid fa-tv",
+          color: "text-brandViolet",
+          glow: "hover:shadow-glow-violet hover:border-brandViolet/30",
+          link: "./layanan/1-pengisian-acara-siaran.html",
+        },
+        {
+          id: "liputan-berita",
+          title: "Liputan Berita",
+          desc: "Layanan permintaan liputan berita untuk mempublikasikan kegiatan atau peristiwa penting yang layak diberitakan.",
+          icon: "fa-solid fa-newspaper",
+          color: "text-brandCyan",
+          glow: "hover:shadow-glow-cyan hover:border-brandCyan/30",
+          link: "./layanan/2-liputan-berita.html",
+        },
+        {
+          id: "dokumentasi-audiovisual",
+          title: "Dokumentasi Audiovisual",
+          desc: "Layanan permintaan dokumentasi audiovisual berupa rekaman video dan audio untuk keperluan arsip atau publikasi.",
+          icon: "fa-solid fa-video",
+          color: "text-brandPink",
+          glow: "hover:shadow-glow-pink hover:border-brandPink/30",
+          link: "./layanan/3-dokumentasi-audiovisual.html",
+        },
+        {
+          id: "penyiar-moderator",
+          title: "Penyiar & Moderator Acara",
+          desc: "Layanan permintaan penyiar dan/atau moderator untuk acara resmi kenegaraan maupun instansi pemerintah.",
+          icon: "fa-solid fa-microphone",
+          color: "text-brandViolet",
+          glow: "hover:shadow-glow-violet hover:border-brandViolet/30",
+          link: "./layanan/4-penyiar-moderator.html",
+        },
+        {
+          id: "kerjasama-siaran",
+          title: "Penayangan Kerjasama Usaha Siaran",
+          desc: "Layanan kerjasama penayangan siaran untuk promosi atau publikasi program dari mitra kerjasama.",
+          icon: "fa-solid fa-handshake",
+          color: "text-brandCyan",
+          glow: "hover:shadow-glow-cyan hover:border-brandCyan/30",
+          link: "./layanan/5-kerjasama-usaha-siaran.html",
+        },
+        {
+          id: "kerjasama-aset",
+          title: "Kerjasama Lahan, Bangunan & BMN",
+          desc: "Layanan kerjasama pemanfaatan lahan, bangunan, dan Barang Milik Negara untuk kegiatan usaha produktif.",
+          icon: "fa-solid fa-building",
+          color: "text-brandPink",
+          glow: "hover:shadow-glow-pink hover:border-brandPink/30",
+          link: "./layanan/6-kerjasama-lahan-bmn.html",
+        },
+        {
+          id: "pkl-magang",
+          title: "Praktek Kerja Lapangan (PKL)",
+          desc: "Layanan magang bagi pelajar/mahasiswa untuk mendapatkan pengalaman kerja di bidang pertelevisian.",
+          icon: "fa-solid fa-graduation-cap",
+          color: "text-brandViolet",
+          glow: "hover:shadow-glow-violet hover:border-brandViolet/30",
+          link: "./layanan/7-praktek-kerja-lapangan.html",
+        },
+        {
+          id: "data-informasi",
+          title: "Data & Informasi Publik",
+          desc: "Layanan permintaan data dan informasi publik sesuai dengan Undang-Undang Keterbukaan Informasi Publik.",
+          icon: "fa-solid fa-database",
+          color: "text-brandCyan",
+          glow: "hover:shadow-glow-cyan hover:border-brandCyan/30",
+          link: "./layanan/8-data-informasi.html",
+        },
+        {
+          id: "kunjungan-industri",
+          title: "Kunjungan Industri",
+          desc: "Layanan kunjungan industri untuk mengenal lebih jauh dunia penyiaran dan operasional TVRI Sumatera Utara.",
+          icon: "fa-solid fa-people-group",
+          color: "text-brandPink",
+          glow: "hover:shadow-glow-pink hover:border-brandPink/30",
+          link: "./layanan/9-kunjungan-industri.html",
+        },
+      ];
+
+      // --- DATA VISI MISI ---
+      const VISI_MISI = {
+        visi: "Menjadi lembaga penyiaran publik yang terpercaya, profesional, dan berintegritas dalam menyajikan informasi, pendidikan, dan hiburan yang berkualitas untuk masyarakat Sumatera Utara.",
+        misi: [
+          "Menyajikan informasi yang akurat, berimbang, dan mencerdaskan masyarakat melalui program siaran yang berkualitas dan inovatif.",
+          "Mengedepankan nilai-nilai kebangsaan, persatuan, dan kesatuan dalam setiap konten siaran untuk memperkuat identitas dan kebudayaan bangsa.",
+          "Meningkatkan pelayanan publik yang inklusif dan responsif terhadap aspirasi masyarakat melalui siaran multiplatform yang mudah diakses.",
+          "Mengembangkan sumber daya manusia yang kompeten dan profesional di bidang penyiaran untuk menghadirkan program siaran terbaik bagi masyarakat.",
+        ],
+      };
+
+      // --- COMPONENT: MODAL ---
+      function WelcomeModal({ isOpen, onClose, isDark }) {
+        if (!isOpen) return null;
+
+        return (
+          <div className="modal-overlay" onClick={onClose}>
+            <div
+              className={`modal-content ${!isDark ? "light" : ""}`}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="p-6">
+                {/* Close Button */}
+                <button
+                  onClick={onClose}
+                  className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors text-xl"
+                  style={{ position: "absolute", top: "16px", right: "16px" }}
+                >
+                  <i className="fa-solid fa-xmark"></i>
+                </button>
+
+                {/* Image */}
+                <div className="mb-4 rounded-xl overflow-hidden">
+                  <img
+                    src="./asset/images/browsur.png"
+                    alt="Selamat Datang di SAPA"
+                    className="w-full h-auto"
+                    onError={(e) => {
+                      e.target.src =
+                        'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="200" viewBox="0 0 400 200"%3E%3Crect width="400" height="200" fill="%237C3AED" rx="12"/%3E%3Ctext x="200" y="100" text-anchor="middle" font-family="sans-serif" font-size="24" fill="white" font-weight="bold"%3ESAPA%3C/text%3E%3Ctext x="200" y="140" text-anchor="middle" font-family="sans-serif" font-size="14" fill="rgba(255,255,255,0.7)"%3ETVRI Sumatera Utara%3C/text%3E%3C/svg%3E';
+                    }}
+                  />
+                </div>
+
+                {/* Content */}
+                <div className="text-center">
+                  <h2
+                    className={`text-2xl font-bold font-display mb-2 ${!isDark ? "text-darkText" : "text-white"}`}
+                  >
+                    Selamat Datang di SAPA!
+                  </h2>
+                  <p
+                    className={`text-sm leading-relaxed mb-4 ${!isDark ? "text-gray-600" : "text-mutedText"}`}
+                  >
+                    Sistem Aplikasi Publik & Aspirasi - TVRI Sumatera Utara.
+                    Sampaikan aspirasi dan kebutuhan layanan Anda melalui
+                    platform ini.
+                  </p>
+                  <div className="flex flex-col gap-2 text-xs text-left">
+                    <div
+                      className={`flex items-center gap-2 p-2 rounded-lg ${!isDark ? "bg-gray-100" : "bg-white/5"}`}
+                    >
+                      <i className="fa-solid fa-check-circle text-brandCyan"></i>
+                      <span
+                        className={!isDark ? "text-gray-700" : "text-gray-300"}
+                      >
+                        9 Layanan Publik TVRI Sumut
+                      </span>
+                    </div>
+                    <div
+                      className={`flex items-center gap-2 p-2 rounded-lg ${!isDark ? "bg-gray-100" : "bg-white/5"}`}
+                    >
+                      <i className="fa-solid fa-check-circle text-brandCyan"></i>
+                      <span
+                        className={!isDark ? "text-gray-700" : "text-gray-300"}
+                      >
+                        Saluran Aspirasi Masyarakat
+                      </span>
+                    </div>
+                    <div
+                      className={`flex items-center gap-2 p-2 rounded-lg ${!isDark ? "bg-gray-100" : "bg-white/5"}`}
+                    >
+                      <i className="fa-solid fa-check-circle text-brandCyan"></i>
+                      <span
+                        className={!isDark ? "text-gray-700" : "text-gray-300"}
+                      >
+                        Informasi & Dokumentasi Audiovisual
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    onClick={onClose}
+                    className="mt-6 w-full py-3 bg-gradient-to-r from-brandViolet to-brandCyan hover:opacity-90 text-white font-bold rounded-xl transition-all duration-300 shadow-lg hover:shadow-glow-violet"
+                  >
+                    Mulai Jelajahi SAPA
+                    <i className="fa-solid fa-arrow-right ml-2"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      // --- MAIN APP COMPONENT ---
+      function App() {
+        const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+        const [formSubmitted, setFormSubmitted] = useState(false);
+        const [isSubmitting, setIsSubmitting] = useState(false);
+        const [scrolled, setScrolled] = useState(false);
+        const [isModalOpen, setIsModalOpen] = useState(false);
+        const [isDark, setIsDark] = useState(true);
+
+        useEffect(() => {
+          setIsModalOpen(true);
+        }, []);
+
+        // Apply dark/light mode to html element
+        useEffect(() => {
+          if (isDark) {
+            document.documentElement.classList.add("dark");
+            document.documentElement.classList.remove("light");
+          } else {
+            document.documentElement.classList.remove("dark");
+            document.documentElement.classList.add("light");
+          }
+          localStorage.setItem("sapa_theme", isDark ? "dark" : "light");
+        }, [isDark]);
+
+        // Load saved theme
+        useEffect(() => {
+          const savedTheme = localStorage.getItem("sapa_theme");
+          if (savedTheme === "light") {
+            setIsDark(false);
+          }
+        }, []);
+
+        // Scroll effect untuk navbar
+        useEffect(() => {
+          const handleScroll = () => {
+            setScrolled(window.scrollY > 50);
+          };
+          window.addEventListener("scroll", handleScroll);
+          return () => window.removeEventListener("scroll", handleScroll);
+        }, []);
+
+        // Intersection Observer untuk animasi reveal
+        useEffect(() => {
+          const observerOptions = {
+            threshold: 0.08,
+            rootMargin: "0px 0px -50px 0px",
+          };
+
+          const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("reveal-active");
+                revealObserver.unobserve(entry.target);
+              }
+            });
+          }, observerOptions);
+
+          const revealElements = document.querySelectorAll(".reveal-item");
+          revealElements.forEach((el) => revealObserver.observe(el));
+
+          return () => {
+            revealElements.forEach((el) => revealObserver.unobserve(el));
+          };
+        }, []);
+
+        // Handle form submit
+        const handleFormSubmit = (e) => {
+          e.preventDefault();
+          setIsSubmitting(true);
+          setTimeout(() => {
+            setIsSubmitting(false);
+            setFormSubmitted(true);
+            setTimeout(() => setFormSubmitted(false), 5000);
+          }, 1500);
+        };
+
+        // Handle modal close
+        const handleModalClose = () => {
+          setIsModalOpen(false);
+          // Hapus baris ini: localStorage.setItem("sapa_modal_seen", "true");
+        };
+
+        // Toggle theme
+        const toggleTheme = () => {
+          setIsDark(!isDark);
+        };
+
+        return (
+          <div className="relative min-h-screen overflow-x-hidden">
+            {/* Welcome Modal */}
+            <WelcomeModal
+              isOpen={isModalOpen}
+              onClose={handleModalClose}
+              isDark={isDark}
+            />
+
+            {/* Background Effects */}
+            <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+              <div className="absolute top-0 left-0 w-full h-full tech-grid grid-mask animate-grid-move opacity-40"></div>
+              <div className="absolute top-[-10%] left-[-15%] w-[600px] h-[600px] bg-brandViolet opacity-25 rounded-full blur-[140px] animate-pulse-glow"></div>
+              <div
+                className="absolute top-[35%] right-[-10%] w-[500px] h-[500px] bg-brandCyan opacity-15 rounded-full blur-[130px] animate-pulse-glow"
+                style={{ animationDelay: "2s" }}
+              ></div>
+              <div
+                className="absolute bottom-[8%] left-[-5%] w-[600px] h-[600px] bg-brandViolet opacity-20 rounded-full blur-[150px] animate-pulse-glow"
+                style={{ animationDelay: "4s" }}
+              ></div>
+            </div>
+
+            {/* ==================== NAVBAR ==================== */}
+            <nav
+              className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 ${
+                scrolled
+                  ? "bg-darkBg/80 backdrop-blur-lg border-b border-white/5 py-4 shadow-2xl"
+                  : "bg-transparent py-6"
+              }`}
+            >
+              <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
+                <a
+                  href="#"
+                  className="flex items-center gap-2 text-2xl font-bold font-display tracking-wide group"
+                >
+                  <span className="bg-gradient-to-r from-brandViolet to-brandCyan p-2 rounded-xl text-white group-hover:rotate-6 transition-transform duration-300">
+                    <i className="fa-solid fa-shapes"></i>
+                  </span>
+                  <span>
+                    S A P A<span className="text-brandCyan"> sumut</span>
+                  </span>
+                </a>
+
+                {/* Desktop Navigation */}
+                <div className="hidden md:flex items-center gap-8 text-sm font-medium">
+                  <a
+                    href="#visi-misi"
+                    className="text-gray-400 hover:text-white hover:scale-105 transition-all duration-200"
+                  >
+                    Visi & Misi
+                  </a>
+                  <a
+                    href="#services"
+                    className="text-gray-400 hover:text-white hover:scale-105 transition-all duration-200"
+                  >
+                    Layanan
+                  </a>
+                  <a
+                    href="#contact"
+                    className="text-gray-400 hover:text-white hover:scale-105 transition-all duration-200"
+                  >
+                    Aspirasi
+                  </a>
+                </div>
+
+                <div className="hidden md:flex items-center gap-4">
+                  {/* Theme Toggle */}
+                  <button
+                    onClick={toggleTheme}
+                    className={`theme-toggle ${!isDark ? "light" : ""}`}
+                    aria-label="Toggle theme"
+                  >
+                    <div className="toggle-ball">
+                      <i
+                        className={`fa-solid ${isDark ? "fa-moon" : "fa-sun"}`}
+                      ></i>
+                    </div>
+                  </button>
+
+                  <a
+                    href="#contact"
+                    className="px-6 py-2.5 bg-white/5 hover:bg-brandViolet text-white font-semibold text-sm rounded-full border border-white/10 hover:border-brandViolet transition-all duration-300 shadow-md hover:shadow-glow-violet"
+                  >
+                    Kirim Aspirasi
+                  </a>
+                </div>
+
+                {/* Mobile Menu Button */}
+                <button
+                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                  className="md:hidden text-white focus:outline-none text-2xl transition-all"
+                >
+                  <i
+                    className={`fa-solid ${
+                      mobileMenuOpen ? "fa-xmark rotate-90" : "fa-bars"
+                    }`}
+                  ></i>
+                </button>
+              </div>
+
+              {/* Mobile Dropdown Menu */}
+              <div
+                className={`absolute top-full left-0 w-full bg-darkBg/95 backdrop-blur-xl border-b border-white/5 flex flex-col items-center gap-6 py-8 md:hidden transition-all duration-300 ease-out ${
+                  mobileMenuOpen
+                    ? "opacity-100 translate-y-0 visible"
+                    : "opacity-0 -translate-y-4 invisible"
+                }`}
+              >
+                <a
+                  href="#services"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-lg text-gray-300 hover:text-white"
+                >
+                  Layanan
+                </a>
+                <a
+                  href="#visi-misi"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-lg text-gray-300 hover:text-white"
+                >
+                  Visi & Misi
+                </a>
+                <a
+                  href="#contact"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-lg text-gray-300 hover:text-white"
+                >
+                  Aspirasi
+                </a>
+                <button
+                  onClick={() => {
+                    toggleTheme();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="text-lg text-gray-300 hover:text-white flex items-center gap-2"
+                >
+                  <i
+                    className={`fa-solid ${isDark ? "fa-moon" : "fa-sun"}`}
+                  ></i>
+                  {isDark ? "Mode Terang" : "Mode Gelap"}
+                </button>
+                <a
+                  href="#contact"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="mt-4 px-8 py-3 bg-brandViolet hover:bg-brandViolet/80 text-white font-semibold rounded-full shadow-glow-violet transition-all"
+                >
+                  Kirim Aspirasi
+                </a>
+              </div>
+            </nav>
+
+            {/* ==================== HERO SECTION ==================== */}
+            <header className="relative pt-36 pb-20 md:pt-48 md:pb-32 px-6 overflow-hidden z-10">
+              <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                {/* Left: Text & Action */}
+                <div className="lg:col-span-7 flex flex-col items-start gap-6 text-left reveal-item">
+                  <span className="px-4 py-1.5 bg-brandViolet/10 text-brandViolet font-semibold text-xs uppercase tracking-widest rounded-full border border-brandViolet/20 flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-brandViolet animate-ping"></span>
+                    TVRI SUMUT
+                  </span>
+                  <h1 className="text-4xl md:text-6xl font-extrabold font-display leading-[1.1] text-white">
+                    Sistem Aplikasi Publik & Aspirasi{" "}
+                    <span className="bg-gradient-to-r from-brandViolet via-brandPink to-brandCyan bg-clip-text text-transparent">
+                      - SAPA
+                    </span>
+                  </h1>
+                  <p className="text-lg text-mutedText max-w-xl leading-relaxed">
+                    Menjadi media pelayanan publik (public service media) yang
+                    mencerdaskan dan inklusif melalui siaran multiplatform guna
+                    memperkuat persatuan dan kesatuan bangsa.
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto mt-4">
+                    <a
+                      href="#services"
+                      className="px-8 py-4 bg-brandViolet hover:bg-brandViolet/85 text-white font-bold rounded-xl text-center transition-all duration-300 shadow-lg hover:shadow-glow-violet flex items-center justify-center gap-2 group hover:-translate-y-1"
+                    >
+                      Layanan SAPA
+                      <i className="fa-solid fa-arrow-right group-hover:translate-x-1.5 transition-transform"></i>
+                    </a>
+                    <a
+                      href="#contact"
+                      className="px-8 py-4 bg-white/5 hover:bg-white/10 text-white font-bold rounded-xl text-center border border-white/10 hover:border-white/20 transition-all duration-300 hover:-translate-y-1"
+                    >
+                      Wadah Aspirasi
+                    </a>
+                  </div>
+                </div>
+
+                {/* Right: Floating Cards */}
+                <div className="lg:col-span-5 relative flex justify-center items-center h-[450px] w-full reveal-item delay-200">
+                  <div className="absolute w-[360px] h-[360px] border border-white/5 rounded-full z-0"></div>
+                  <div
+                    className="absolute w-[440px] h-[440px] border border-dashed border-white/5 rounded-full z-0 animate-spin"
+                    style={{ animationDuration: "60s" }}
+                  ></div>
+
+                  {/* Card 1: YouTube Stats */}
+                  <div className="absolute w-[320px] glassmorphism rounded-2xl p-6 shadow-2xl z-20 animate-float-slow transition-transform hover:scale-[1.03]">
+                    <div className="flex justify-between items-center mb-6">
+                      <div className="flex items-center gap-2">
+                        <span className="w-3 h-3 bg-red-500 rounded-full animate-pulse"></span>
+                        <span className="w-3 h-3 bg-yellow-500 rounded-full"></span>
+                        <span className="w-3 h-3 bg-green-500 rounded-full"></span>
+                      </div>
+                      <span className="text-[10px] text-mutedText bg-white/5 px-2 py-0.5 rounded font-bold tracking-widest">
+                        Dashboard
+                      </span>
+                    </div>
+                    <div className="space-y-4">
+                      <div className="flex items-center gap-4">
+                        <div className="p-3 bg-brandViolet/20 text-brandViolet rounded-xl">
+                          <i className="fa-brands fa-youtube"></i>
+                        </div>
+                        <div>
+                          <p className="text-[10px] text-mutedText uppercase tracking-wider font-semibold">
+                            Youtube
+                          </p>
+                          <p className="text-xl font-bold font-display text-white">
+                            32,92K
+                          </p>
+                        </div>
+                      </div>
+                      <div className="w-full bg-white/5 h-2 rounded-full overflow-hidden">
+                        <div className="bg-gradient-to-r from-brandViolet to-brandCyan h-full w-[100%] rounded-full"></div>
+                      </div>
+                      <div className="flex justify-between text-[11px] text-mutedText">
+                        <span>account</span>
+                        <span className="text-brandCyan font-semibold">
+                          @tvrisumaterautara
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Card 2: Instagram Stats */}
+                  <div
+                    className="absolute top-[10%] right-[5%] w-[160px] glassmorphism rounded-xl p-4 shadow-xl z-30 animate-float-fast transition-all duration-300 hover:scale-105"
+                    style={{ animationDelay: "1s" }}
+                  >
+                    <div className="flex items-center gap-2 mb-2 text-brandCyan">
+                      <i className="fa-brands fa-instagram"></i>
+                      <span className="text-[11px] font-semibold text-mutedText">
+                        Instagram
+                      </span>
+                    </div>
+                    <p className="text-lg font-bold font-display">2,772</p>
+                    <p className="text-[10px] text-emerald-400 font-semibold">
+                      <i className="fa-solid fa-caret-up mr-1 animate-bounce"></i>
+                      @tvrisumaterautara
+                    </p>
+                  </div>
+
+                  {/* Card 3: Info */}
+                  <div
+                    className="absolute bottom-[10%] left-[5%] w-[150px] glassmorphism rounded-xl p-4 shadow-xl z-10 animate-float-slow transition-all duration-300 hover:scale-105"
+                    style={{ animationDelay: "3s" }}
+                  >
+                    <div className="flex items-center gap-2 text-brandPink mb-1">
+                      <i className="fa-solid fa-circle-check text-xs animate-pulse"></i>
+                      <span className="text-[11px] font-semibold text-mutedText font-display">
+                        Piala Dunia 2026
+                      </span>
+                    </div>
+                    <p className="text-[10px] text-mutedText">
+                      Pemegang hak siar resmi Piala Dunia 2026
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </header>
+
+            {/* ==================== VISI & MISI TVRI SUMUT ==================== */}
+            <section
+              id="visi-misi"
+              className="py-24 bg-white/[0.01] border-y border-white/5 px-6 relative z-10"
+            >
+              <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+                <div className="lg:col-span-5 flex flex-col items-start gap-6 text-left reveal-item">
+                  <span className="px-4 py-1.5 bg-brandPink/10 text-brandPink font-semibold text-xs uppercase tracking-widest rounded-full border border-brandPink/20">
+                    VISI & MISI TVRI SUMUT
+                  </span>
+                  <h2 className="text-3xl md:text-5xl font-extrabold font-display leading-[1.1]">
+                    Media Pemersatu Bangsa
+                  </h2>
+                  <p className="text-mutedText leading-relaxed text-lg">
+                    TVRI Sumatera Utara hadir sebagai media pelayanan publik
+                    yang mencerdaskan dan inklusif melalui siaran multiplatform
+                    guna memperkuat persatuan dan kesatuan bangsa.
+                  </p>
+                  <a
+                    href="#services"
+                    className="px-6 py-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-sm font-bold flex items-center gap-2 transition-all hover:-translate-y-1"
+                  >
+                    Lihat Layanan Kami
+                    <i className="fa-solid fa-angle-right text-brandPink animate-pulse"></i>
+                  </a>
+                </div>
+
+                <div className="lg:col-span-7 space-y-6 text-left">
+                  {/* VISI */}
+                  <div className="reveal-item delay-100 glassmorphism p-6 rounded-2xl flex gap-6 items-start hover:border-white/20 transition-all duration-300 group">
+                    <div className="text-3xl font-extrabold font-display bg-gradient-to-br from-brandViolet to-brandCyan bg-clip-text text-transparent opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all duration-300">
+                      <i className="fa-solid fa-eye"></i>
+                    </div>
+                    <div>
+                      <h4 className="text-lg font-bold mb-1 font-display text-white group-hover:text-brandCyan transition-colors duration-300">
+                        Visi
+                      </h4>
+                      <p className="text-sm text-mutedText leading-relaxed">
+                        {VISI_MISI.visi}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* MISI 1 */}
+                  <div className="reveal-item delay-200 glassmorphism p-6 rounded-2xl flex gap-6 items-start hover:border-white/20 transition-all duration-300 group">
+                    <div className="text-3xl font-extrabold font-display bg-gradient-to-br from-brandViolet to-brandCyan bg-clip-text text-transparent opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all duration-300">
+                      <i className="fa-solid fa-bullseye"></i>
+                    </div>
+                    <div>
+                      <h4 className="text-lg font-bold mb-1 font-display text-white group-hover:text-brandCyan transition-colors duration-300">
+                        Misi 1
+                      </h4>
+                      <p className="text-sm text-mutedText leading-relaxed">
+                        {VISI_MISI.misi[0]}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* MISI 2 */}
+                  <div className="reveal-item delay-300 glassmorphism p-6 rounded-2xl flex gap-6 items-start hover:border-white/20 transition-all duration-300 group">
+                    <div className="text-3xl font-extrabold font-display bg-gradient-to-br from-brandViolet to-brandCyan bg-clip-text text-transparent opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all duration-300">
+                      <i className="fa-solid fa-hand-holding-heart"></i>
+                    </div>
+                    <div>
+                      <h4 className="text-lg font-bold mb-1 font-display text-white group-hover:text-brandCyan transition-colors duration-300">
+                        Misi 2
+                      </h4>
+                      <p className="text-sm text-mutedText leading-relaxed">
+                        {VISI_MISI.misi[1]}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* MISI 3 */}
+                  <div className="reveal-item delay-400 glassmorphism p-6 rounded-2xl flex gap-6 items-start hover:border-white/20 transition-all duration-300 group">
+                    <div className="text-3xl font-extrabold font-display bg-gradient-to-br from-brandViolet to-brandCyan bg-clip-text text-transparent opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all duration-300">
+                      <i className="fa-solid fa-users"></i>
+                    </div>
+                    <div>
+                      <h4 className="text-lg font-bold mb-1 font-display text-white group-hover:text-brandCyan transition-colors duration-300">
+                        Misi 3
+                      </h4>
+                      <p className="text-sm text-mutedText leading-relaxed">
+                        {VISI_MISI.misi[2]}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* MISI 4 */}
+                  <div className="reveal-item delay-500 glassmorphism p-6 rounded-2xl flex gap-6 items-start hover:border-white/20 transition-all duration-300 group">
+                    <div className="text-3xl font-extrabold font-display bg-gradient-to-br from-brandViolet to-brandCyan bg-clip-text text-transparent opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all duration-300">
+                      <i className="fa-solid fa-star"></i>
+                    </div>
+                    <div>
+                      <h4 className="text-lg font-bold mb-1 font-display text-white group-hover:text-brandCyan transition-colors duration-300">
+                        Misi 4
+                      </h4>
+                      <p className="text-sm text-mutedText leading-relaxed">
+                        {VISI_MISI.misi[3]}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* ==================== SOSIAL MEDIA ==================== */}
+            <section className="py-12 border-y border-white/5 bg-white/[0.01] relative z-10 overflow-hidden">
+              <div className="max-w-7xl mx-auto px-6">
+                <p className="text-center text-xs uppercase tracking-widest text-mutedText mb-8 font-semibold">
+                  Sosial Media
+                </p>
+                <div className="flex flex-wrap justify-center items-center gap-12 md:gap-20">
+                  {SOCIAL_MEDIA.map((item, i) => (
+                    <a
+                      key={i}
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 text-gray-500 hover:text-white hover:scale-110 transition-all duration-300 cursor-pointer"
+                    >
+                      <i className={`${item.icon} text-3xl md:text-4xl`}></i>
+                      <span className="text-lg font-bold font-display tracking-tight">
+                        {item.name}
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* ==================== SERVICES SECTION ==================== */}
+            <section id="services" className="py-24 px-6 relative z-10">
+              <div className="max-w-7xl mx-auto text-center">
+                <div className="reveal-item">
+                  <span className="text-brandCyan font-semibold text-xs uppercase tracking-widest bg-brandCyan/10 px-4 py-1.5 rounded-full border border-brandCyan/20">
+                    Media Pemersatu Bangsa
+                  </span>
+                  <h2 className="text-3xl md:text-5xl font-extrabold font-display mt-4 mb-6">
+                    9 Layanan Sistem Aplikasi Publik & Aspirasi
+                  </h2>
+                  <p className="text-mutedText max-w-2xl mx-auto mb-16 text-lg">
+                    Kami siap memberikan pelayanan kepada seluruh lapisan
+                    masyarakat di berbagai daerah.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-left">
+                  {SERVICES.map((srv, i) => (
+                    <a
+                      key={i}
+                      href={srv.link}
+                      className={`reveal-item delay-${(i + 1) * 100} glassmorphism p-10 rounded-2xl group hover:-translate-y-2 transition-all duration-300 cursor-pointer relative overflow-hidden block ${srv.glow}`}
+                    >
+                      <div className="absolute -top-12 -right-12 w-32 h-32 bg-white/5 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-500"></div>
+
+                      <div
+                        className={`w-14 h-14 rounded-xl flex items-center justify-center mb-8 bg-white/5 border border-white/10 group-hover:bg-brandViolet group-hover:border-brandViolet group-hover:text-white group-hover:shadow-glow-violet transition-all duration-300 ${srv.color}`}
+                      >
+                        <i
+                          className={`${srv.icon} text-2xl group-hover:scale-110 transition-transform`}
+                        ></i>
+                      </div>
+
+                      <h3 className="text-xl font-bold mb-4 font-display text-white group-hover:text-brandCyan transition-colors">
+                        {srv.title}
+                      </h3>
+                      <p className="text-mutedText leading-relaxed mb-6">
+                        {srv.desc}
+                      </p>
+                      <span className="text-sm font-semibold hover:text-white flex items-center gap-2 group-hover:gap-3 transition-all">
+                        Ajukan Permohonan
+                        <i className="fa-solid fa-chevron-right text-xs text-brandCyan"></i>
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* ==================== CONTACT SECTION - WADAH ASPIRASI ==================== */}
+            <section id="contact" className="py-24 px-6 relative z-10">
+              <div className="max-w-4xl mx-auto glassmorphism p-10 md:p-16 rounded-3xl relative overflow-hidden reveal-item">
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(124,58,237,0.1),transparent)] z-0 pointer-events-none"></div>
+
+                <div className="relative z-10 text-center max-w-2xl mx-auto mb-12">
+                  <span className="text-brandCyan font-semibold text-xs uppercase tracking-widest bg-brandCyan/10 px-4 py-1.5 rounded-full border border-brandCyan/20">
+                    WADAH ASPIRASI
+                  </span>
+                  <h2 className="text-3xl md:text-5xl font-extrabold font-display mt-4 mb-4">
+                    Sampaikan Aspirasi & Masukan Anda
+                  </h2>
+                  <p className="text-mutedText leading-relaxed">
+                    Kami menghargai setiap masukan, saran, dan aspirasi dari
+                    masyarakat untuk terus meningkatkan kualitas pelayanan TVRI
+                    Sumatera Utara.
+                  </p>
+                </div>
+
+                {formSubmitted ? (
+                  <div className="relative z-10 p-8 bg-emerald-400/10 border border-emerald-400/30 rounded-2xl text-center space-y-4 animate-scale-up">
+                    <div className="w-16 h-16 bg-emerald-500/20 text-emerald-400 text-3xl flex items-center justify-center rounded-full mx-auto animate-bounce">
+                      <i className="fa-solid fa-paper-plane"></i>
+                    </div>
+                    <h3 className="text-xl font-bold text-white font-display">
+                      Aspirasi Terkirim dengan Sukses!
+                    </h3>
+                    <p className="text-sm text-mutedText">
+                      Terima kasih atas aspirasi dan masukan Anda. Tim TVRI
+                      Sumatera Utara akan menindaklanjuti pesan Anda secepat
+                      mungkin.
+                    </p>
+                  </div>
+                ) : (
+                  <form
+                    onSubmit={handleFormSubmit}
+                    className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-6 text-left"
+                  >
+                    {/* Nama Lengkap */}
+                    <div className="flex flex-col gap-2">
+                      <label className="text-xs font-semibold text-mutedText uppercase tracking-wider">
+                        Nama Lengkap <span className="text-brandPink">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="Contoh: Budi Santoso"
+                        className="px-5 py-3.5 bg-white/5 border border-black p-4 hover:border-white/25 focus:border-brandViolet rounded-xl text-white outline-none text-sm transition-all focus:ring-1 focus:ring-brandViolet"
+                      />
+                    </div>
+
+                    {/* Email */}
+                    <div className="flex flex-col gap-2">
+                      <label className="text-xs font-semibold text-mutedText uppercase tracking-wider">
+                        Alamat Email <span className="text-brandPink">*</span>
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        placeholder="Contoh: budi@email.com"
+                        className="px-5 py-3.5 bg-white/5 border border-black p-4 hover:border-white/25 focus:border-brandViolet rounded-xl text-white outline-none text-sm transition-all focus:ring-1 focus:ring-brandViolet"
+                      />
+                    </div>
+
+                    {/* Nomor Telepon/WA */}
+                    <div className="flex flex-col gap-2">
+                      <label className="text-xs font-semibold text-mutedText uppercase tracking-wider">
+                        Nomor Telepon / WhatsApp
+                      </label>
+                      <input
+                        type="tel"
+                        placeholder="Contoh: 0812-3456-7890"
+                        className="px-5 py-3.5 bg-white/5 border border-black p-4 hover:border-white/25 focus:border-brandViolet rounded-xl text-white outline-none text-sm transition-all focus:ring-1 focus:ring-brandViolet"
+                      />
+                    </div>
+
+                    {/* Instansi/Asal */}
+                    <div className="flex flex-col gap-2">
+                      <label className="text-xs font-semibold text-mutedText uppercase tracking-wider">
+                        Instansi / Asal
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Contoh: Universitas Sumatera Utara"
+                        className="px-5 py-3.5 bg-white/5 border border-black p-4 hover:border-white/25 focus:border-brandViolet rounded-xl text-white outline-none text-sm transition-all focus:ring-1 focus:ring-brandViolet"
+                      />
+                    </div>
+
+                    {/* Jenis Aspirasi */}
+                    <div className="md:col-span-2 flex flex-col gap-2">
+                      <label className="text-xs font-semibold text-mutedText uppercase tracking-wider">
+                        Jenis Aspirasi <span className="text-brandPink">*</span>
+                      </label>
+                      <select
+                        required
+                        className="px-5 py-3.5 bg-darkCard border border-white/10 hover:border-white/25 focus:border-brandViolet rounded-xl text-white outline-none text-sm transition-all focus:ring-1 focus:ring-brandViolet"
+                      >
+                        <option value="">Pilih jenis aspirasi...</option>
+                        <option value="saran">Saran / Masukan</option>
+                        <option value="keluhan">Keluhan / Pengaduan</option>
+                        <option value="kritik">Kritik Membangun</option>
+                        <option value="permohonan">Permohonan Layanan</option>
+                        <option value="pujian">Pujian / Apresiasi</option>
+                        <option value="lainnya">Lainnya</option>
+                      </select>
+                    </div>
+
+                    {/* Kategori Layanan */}
+                    <div className="md:col-span-2 flex flex-col gap-2">
+                      <label className="text-xs font-semibold text-mutedText uppercase tracking-wider">
+                        Kategori Layanan{" "}
+                        <span className="text-brandPink">*</span>
+                      </label>
+                      <select
+                        required
+                        className="px-5 py-3.5 bg-darkCard border border-white/10 hover:border-white/25 focus:border-brandViolet rounded-xl text-white outline-none text-sm transition-all focus:ring-1 focus:ring-brandViolet"
+                      >
+                        <option value="">Pilih kategori layanan...</option>
+                        <option value="acara">Pengisian Acara Siaran</option>
+                        <option value="liputan">Liputan Berita</option>
+                        <option value="dokumentasi">
+                          Dokumentasi Audiovisual
+                        </option>
+                        <option value="penyiar">Penyiar / Moderator</option>
+                        <option value="kerjasama-siaran">
+                          Kerjasama Usaha Siaran
+                        </option>
+                        <option value="kerjasama-aset">
+                          Kerjasama Lahan & BMN
+                        </option>
+                        <option value="pkl">
+                          Praktek Kerja Lapangan (PKL)
+                        </option>
+                        <option value="data">Data & Informasi</option>
+                        <option value="kunjungan">Kunjungan Industri</option>
+                        <option value="umum">Umum / Lainnya</option>
+                      </select>
+                    </div>
+
+                    {/* Pesan Aspirasi */}
+                    <div className="md:col-span-2 flex flex-col gap-2">
+                      <label className="text-xs font-semibold text-mutedText uppercase tracking-wider">
+                        Pesan / Aspirasi{" "}
+                        <span className="text-brandPink">*</span>
+                      </label>
+                      <textarea
+                        rows="5"
+                        required
+                        placeholder="Sampaikan aspirasi, saran, kritik, atau masukan Anda secara jelas dan terperinci..."
+                        className="px-5 py-3.5 bg-white/5 border border-white/10 hover:border-white/25 focus:border-brandViolet rounded-xl text-white outline-none text-sm transition-all resize-none focus:ring-1 focus:ring-brandViolet"
+                      ></textarea>
+                    </div>
+
+                    {/* Checkbox (opsional) */}
+                    <div className="md:col-span-2 flex items-start gap-3 mt-2">
+                      <input
+                        type="checkbox"
+                        id="copyEmail"
+                        className="w-4 h-4 mt-1 bg-white/5 border border-white/10 rounded focus:ring-brandViolet focus:ring-1 accent-brandViolet"
+                      />
+                      <label
+                        htmlFor="copyEmail"
+                        className="text-xs text-mutedText leading-relaxed"
+                      >
+                        Kirimkan salinan aspirasi saya ke alamat email yang saya
+                        daftarkan
+                      </label>
+                    </div>
+
+                    {/* Submit Button */}
+                    <div className="md:col-span-2 mt-4">
+                      <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="w-full py-4 bg-brandViolet hover:bg-brandViolet/90 disabled:opacity-50 text-white font-extrabold rounded-xl text-sm transition-all duration-300 shadow-md hover:shadow-glow-violet flex items-center justify-center gap-2"
+                      >
+                        {isSubmitting ? (
+                          <>
+                            <i className="fa-solid fa-spinner animate-spin mr-2"></i>
+                            Mengirim Aspirasi...
+                          </>
+                        ) : (
+                          <>
+                            Kirim Aspirasi
+                            <i className="fa-solid fa-paper-plane text-xs"></i>
+                          </>
+                        )}
+                      </button>
+                      <p className="text-[10px] text-mutedText text-center mt-4">
+                        <i className="fa-solid fa-lock text-xs mr-1"></i>
+                        Data Anda aman dan tidak akan disebarluaskan.
+                        <span className="text-brandCyan">
+                          TVRI Sumatera Utara
+                        </span>{" "}
+                        berkomitmen menjaga kerahasiaan data pribadi Anda.
+                      </p>
+                    </div>
+                  </form>
+                )}
+              </div>
+            </section>
+
+            {/* ==================== FOOTER ==================== */}
+            <footer className="py-16 border-t border-white/5 bg-[#030305] relative z-10 px-6">
+              <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12 text-left">
+                <div className="space-y-4">
+                  <a
+                    href="#"
+                    className="flex items-center gap-2 text-xl font-bold font-display"
+                  >
+                    <span className="bg-gradient-to-r from-brandViolet to-brandCyan p-1.5 rounded text-white">
+                      <i className="fa-solid fa-shapes text-sm"></i>
+                    </span>
+                    <span>
+                      S A P A<span className="text-brandCyan"> sumut</span>
+                    </span>
+                  </a>
+                  <p className="text-xs text-mutedText leading-relaxed">
+                    Sistem Aplikasi Publik & Aspirasi - TVRI Sumatera Utara.
+                    Media pelayanan publik yang mencerdaskan dan inklusif.
+                  </p>
+                  <div className="flex gap-4 text-gray-500 pt-2">
+                    <a
+                      href="https://www.facebook.com/tvrisumaterautara"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:text-white transition-colors duration-300"
+                    >
+                      <i className="fa-brands fa-facebook"></i>
+                    </a>
+                    <a
+                      href="https://www.instagram.com/tvrisumaterautara/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:text-white transition-colors duration-300"
+                    >
+                      <i className="fa-brands fa-instagram"></i>
+                    </a>
+                    <a
+                      href="https://www.youtube.com/@tvrisumaterautara"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:text-white transition-colors duration-300"
+                    >
+                      <i className="fa-brands fa-youtube"></i>
+                    </a>
+                    <a
+                      href="https://www.tiktok.com/@tvrisumaterautara"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:text-white transition-colors duration-300"
+                    >
+                      <i className="fa-brands fa-tiktok"></i>
+                    </a>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 className="font-bold text-sm text-white mb-6 uppercase tracking-wider font-display">
+                    Layanan Kami
+                  </h4>
+                  <ul className="space-y-3 text-xs text-mutedText">
+                    <li>
+                      <a
+                        href="#services"
+                        className="hover:text-white transition-colors duration-300"
+                      >
+                        Pengisian Acara Siaran
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        href="#services"
+                        className="hover:text-white transition-colors duration-300"
+                      >
+                        Liputan Berita
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        href="#services"
+                        className="hover:text-white transition-colors duration-300"
+                      >
+                        Dokumentasi Audiovisual
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        href="#services"
+                        className="hover:text-white transition-colors duration-300"
+                      >
+                        Penyiar & Moderator
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        href="#services"
+                        className="hover:text-white transition-colors duration-300"
+                      >
+                        Kerjasama Usaha Siaran
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h4 className="font-bold text-sm text-white mb-6 uppercase tracking-wider font-display">
+                    Layanan Lainnya
+                  </h4>
+                  <ul className="space-y-3 text-xs text-mutedText">
+                    <li>
+                      <a
+                        href="#services"
+                        className="hover:text-white transition-colors duration-300"
+                      >
+                        Kerjasama Lahan & BMN
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        href="#services"
+                        className="hover:text-white transition-colors duration-300"
+                      >
+                        Praktek Kerja Lapangan
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        href="#services"
+                        className="hover:text-white transition-colors duration-300"
+                      >
+                        Data & Informasi Publik
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        href="#services"
+                        className="hover:text-white transition-colors duration-300"
+                      >
+                        Kunjungan Industri
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h4 className="font-bold text-sm text-white mb-6 uppercase tracking-wider font-display">
+                    Informasi Kantor
+                  </h4>
+                  <ul className="space-y-3 text-xs text-mutedText">
+                    <li>
+                      <span className="text-white">Alamat:</span> Jl. Putri
+                      Hijau, Kel. Kesawan, Kec. Medan Barat, 20111
+                    </li>
+                    <li>
+                      <span className="text-white">Email:</span>{" "}
+                      tvrisumut@yahoo.com
+                    </li>
+                    <li>
+                      <span className="text-white">Telepon:</span> +62 (21)
+                      829-1090
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <div className="max-w-7xl mx-auto mt-16 pt-8 border-t border-white/5 text-center text-xs text-gray-600">
+                <p>
+                  © 2026 IT TEKNIK TVRI Sumatera Utara.
+                  <span className="text-brandCyan">
+                    - Sistem Aplikasi Publik & Aspirasi.
+                  </span>
+                </p>
+              </div>
+            </footer>
+          </div>
+        );
+      }
+
+      // --- RENDER APPLICATION ---
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
