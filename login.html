@@ -1,0 +1,1008 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Portal - SAPA TVRI Sumut</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script
+      src="https://unpkg.com/react@18/umd/react.production.min.js"
+      crossorigin
+    ></script>
+    <script
+      src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"
+      crossorigin
+    ></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              darkBg: "#050508",
+              darkCard: "#0E0E18",
+              brandViolet: "#7C3AED",
+              brandCyan: "#06B6D4",
+              brandPink: "#EC4899",
+              mutedText: "#9CA3AF",
+            },
+            fontFamily: {
+              sans: ["Plus Jakarta Sans", "sans-serif"],
+              display: ["Space Grotesk", "sans-serif"],
+            },
+            boxShadow: {
+              "glow-violet": "0 0 30px rgba(124, 58, 237, 0.25)",
+              "glow-cyan": "0 0 30px rgba(6, 182, 212, 0.25)",
+              "glow-pink": "0 0 30px rgba(236, 72, 153, 0.25)",
+            },
+            animation: {
+              "pulse-glow": "pulseGlow 6s ease-in-out infinite",
+              "grid-move": "gridMove 24s linear infinite",
+              "fade-in": "fadeIn 0.5s ease-out forwards",
+              "scale-up":
+                "scaleUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards",
+            },
+            keyframes: {
+              pulseGlow: {
+                "0%, 100%": { opacity: 0.15, transform: "scale(1)" },
+                "50%": { opacity: 0.35, transform: "scale(1.1)" },
+              },
+              gridMove: {
+                "0%": { "background-position": "0px 0px" },
+                "100%": { "background-position": "0px 40px" },
+              },
+              fadeIn: {
+                "0%": { opacity: "0", transform: "translateY(10px)" },
+                "100%": { opacity: "1", transform: "translateY(0)" },
+              },
+              scaleUp: {
+                "0%": { opacity: "0", transform: "scale(0.95)" },
+                "100%": { opacity: "1", transform: "scale(1)" },
+              },
+            },
+          },
+        },
+      };
+    </script>
+
+    <style type="text/css">
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #050508;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #181824;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #7c3aed;
+      }
+
+      .glassmorphism {
+        background: rgba(14, 14, 24, 0.7);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .tech-grid {
+        background-size: 40px 40px;
+        background-image:
+          linear-gradient(
+            to right,
+            rgba(255, 255, 255, 0.015) 1px,
+            transparent 1px
+          ),
+          linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.015) 1px,
+            transparent 1px
+          );
+      }
+
+      .grid-mask {
+        mask-image: radial-gradient(
+          ellipse at 50% 50%,
+          black 50%,
+          transparent 100%
+        );
+        -webkit-mask-image: radial-gradient(
+          ellipse at 50% 50%,
+          black 50%,
+          transparent 100%
+        );
+      }
+
+      .badge-status {
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        padding: 0.125rem 0.5rem;
+        border-radius: 9999px;
+      }
+      .badge-status.baru {
+        background: rgba(6, 182, 212, 0.2);
+        color: #06b6d4;
+      }
+      .badge-status.diproses {
+        background: rgba(124, 58, 237, 0.2);
+        color: #7c3aed;
+      }
+      .badge-status.selesai {
+        background: rgba(52, 211, 153, 0.2);
+        color: #34d399;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-darkBg text-white antialiased overflow-x-hidden relative min-h-screen flex flex-col justify-between"
+  >
+    <div id="root" class="flex-grow flex flex-col"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect } = React;
+
+      // --- DATA LAYANAN & FIELD MAPPING ---
+      const LAYANAN_LIST = [
+        {
+          id: 1,
+          name: "Pengisian Acara Siaran",
+          icon: "fa-solid fa-tv",
+          color: "brandViolet",
+        },
+        {
+          id: 2,
+          name: "Liputan Berita",
+          icon: "fa-solid fa-newspaper",
+          color: "brandCyan",
+        },
+        {
+          id: 3,
+          name: "Dokumentasi Audiovisual",
+          icon: "fa-solid fa-video",
+          color: "brandPink",
+        },
+        {
+          id: 4,
+          name: "Penyiar & Moderator",
+          icon: "fa-solid fa-microphone",
+          color: "brandViolet",
+        },
+        {
+          id: 5,
+          name: "Kerjasama Usaha Siaran",
+          icon: "fa-solid fa-handshake",
+          color: "brandCyan",
+        },
+        {
+          id: 6,
+          name: "Kerjasama Lahan & BMN",
+          icon: "fa-solid fa-building",
+          color: "brandPink",
+        },
+        {
+          id: 7,
+          name: "Praktek Kerja Lapangan",
+          icon: "fa-solid fa-graduation-cap",
+          color: "brandViolet",
+        },
+        {
+          id: 8,
+          name: "Data & Informasi Publik",
+          icon: "fa-solid fa-database",
+          color: "brandCyan",
+        },
+        {
+          id: 9,
+          name: "Kunjungan Industri",
+          icon: "fa-solid fa-people-group",
+          color: "brandPink",
+        },
+      ];
+
+      // --- MOCK DATA PENGAJUAN ---
+      const MOCK_PENGAJUAN = [
+        {
+          id: 1,
+          layanan: "Pengisian Acara Siaran",
+          layananId: 1,
+          tanggal: "2026-07-10",
+          status: "baru",
+          data: {
+            nama: "Budi Santoso",
+            email: "budi@email.com",
+            telepon: "0812-3456-7890",
+            instansi: "Universitas Sumatera Utara",
+            jenisInstitusi: "institusi",
+            alamat: "Jl. Sudirman No. 123, Medan",
+            maksudTujuan:
+              "Mengisi acara siaran untuk mempromosikan budaya Sumatera Utara",
+          },
+        },
+        {
+          id: 2,
+          layanan: "Liputan Berita",
+          layananId: 2,
+          tanggal: "2026-07-12",
+          status: "diproses",
+          data: {
+            nama: "Dewi Lestari",
+            email: "dewi@dinas.go.id",
+            telepon: "0813-9876-5432",
+            instansi: "Dinas Pendidikan",
+            jenisInstitusi: "institusi",
+            alamat: "Jl. Pendidikan No. 45, Medan",
+            maksudTujuan: "Liputan acara peringatan hari pendidikan nasional",
+          },
+        },
+        {
+          id: 3,
+          layanan: "Dokumentasi Audiovisual",
+          layananId: 3,
+          tanggal: "2026-07-14",
+          status: "selesai",
+          data: {
+            nama: "Hendra Wijaya",
+            email: "hendra@event.com",
+            telepon: "0812-5555-7777",
+            instansi: "Event Organizer Pro",
+            jenisInstitusi: "perusahaan",
+            alamat: "Jl. Event No. 8, Medan",
+            maksudTujuan: "Dokumentasi acara festival budaya tahunan",
+          },
+        },
+        {
+          id: 4,
+          layanan: "Penyiar & Moderator",
+          layananId: 4,
+          tanggal: "2026-07-15",
+          status: "baru",
+          data: {
+            nama: "Rina Amalia",
+            email: "rina@kominfo.go.id",
+            telepon: "0811-2222-3333",
+            instansi: "Kementerian Komunikasi",
+            jenisInstitusi: "instansi",
+            alamat: "Jl. Merdeka No. 1, Jakarta",
+            maksudTujuan:
+              "Membutuhkan moderator untuk acara rapat koordinasi nasional",
+          },
+        },
+        {
+          id: 5,
+          layanan: "Kerjasama Usaha Siaran",
+          layananId: 5,
+          tanggal: "2026-07-16",
+          status: "diproses",
+          data: {
+            nama: "PT Media Kreatif",
+            email: "info@mediakreatif.com",
+            telepon: "0812-8888-9999",
+            instansi: "PT Media Kreatif",
+            jenisInstitusi: "perusahaan",
+            alamat: "Jl. Bisnis No. 10, Medan",
+            maksudTujuan: "Kerjasama penayangan iklan produk UMKM",
+          },
+        },
+        {
+          id: 6,
+          layanan: "Kunjungan Industri",
+          layananId: 9,
+          tanggal: "2026-07-18",
+          status: "baru",
+          data: {
+            nama: "SMA Negeri 1 Medan",
+            email: "sman1@medan.sch.id",
+            telepon: "061-123456",
+            instansi: "SMA Negeri 1 Medan",
+            jenisInstitusi: "sekolah",
+            alamat: "Jl. Pendidikan No. 10, Medan",
+            maksudTujuan: "Kunjungan industri untuk siswa kelas 11 jurusan IPS",
+          },
+        },
+      ];
+
+      // --- MAIN APP COMPONENT ---
+      function App() {
+        const [isLoggedIn, setIsLoggedIn] = useState(false);
+        const [email, setEmail] = useState("");
+        const [password, setPassword] = useState("");
+        const [showPassword, setShowPassword] = useState(false);
+        const [error, setError] = useState("");
+        const [isLoading, setIsLoading] = useState(false);
+
+        // Dashboard States
+        const [activeTab, setActiveTab] = useState("dashboard");
+        const [selectedLayanan, setSelectedLayanan] = useState(null);
+        const [selectedPengajuan, setSelectedPengajuan] = useState(null);
+        const [pengajuanList, setPengajuanList] = useState(MOCK_PENGAJUAN);
+        const [filterLayanan, setFilterLayanan] = useState("all");
+        const [filterStatus, setFilterStatus] = useState("all");
+
+        useEffect(() => {
+          const session = localStorage.getItem("sapa_admin_logged");
+          if (session === "true") {
+            setIsLoggedIn(true);
+          }
+        }, []);
+
+        const handleLogin = (e) => {
+          e.preventDefault();
+          setError("");
+          setIsLoading(true);
+
+          setTimeout(() => {
+            if (email === "admin@tvrisumut.ac.id" && password === "admin123") {
+              setIsLoggedIn(true);
+              localStorage.setItem("sapa_admin_logged", "true");
+            } else {
+              setError(
+                "Email atau Password tidak sesuai. Silakan coba kembali.",
+              );
+            }
+            setIsLoading(false);
+          }, 1200);
+        };
+
+        const handleLogout = () => {
+          setIsLoggedIn(false);
+          localStorage.removeItem("sapa_admin_logged");
+          setEmail("");
+          setPassword("");
+          setSelectedPengajuan(null);
+          setSelectedLayanan(null);
+        };
+
+        const updateStatus = (id, newStatus) => {
+          setPengajuanList((prev) =>
+            prev.map((item) =>
+              item.id === id ? { ...item, status: newStatus } : item,
+            ),
+          );
+          if (selectedPengajuan && selectedPengajuan.id === id) {
+            setSelectedPengajuan((prev) => ({ ...prev, status: newStatus }));
+          }
+        };
+
+        // Filter pengajuan
+        const filteredPengajuan = pengajuanList.filter((item) => {
+          const matchLayanan =
+            filterLayanan === "all" ||
+            item.layananId === parseInt(filterLayanan);
+          const matchStatus =
+            filterStatus === "all" || item.status === filterStatus;
+          return matchLayanan && matchStatus;
+        });
+
+        // Statistik
+        const stats = {
+          total: pengajuanList.length,
+          baru: pengajuanList.filter((p) => p.status === "baru").length,
+          diproses: pengajuanList.filter((p) => p.status === "diproses").length,
+          selesai: pengajuanList.filter((p) => p.status === "selesai").length,
+        };
+
+        // --- LOGIN FORM ---
+        if (!isLoggedIn) {
+          return (
+            <div class="relative min-h-screen flex flex-col z-10 flex-grow">
+              <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+                <div class="absolute top-0 left-0 w-full h-full tech-grid grid-mask animate-grid-move opacity-40"></div>
+                <div class="absolute top-[-10%] left-[-15%] w-[600px] h-[600px] bg-brandViolet opacity-20 rounded-full blur-[140px] animate-pulse-glow"></div>
+                <div
+                  class="absolute bottom-[5%] right-[-10%] w-[500px] h-[500px] bg-brandCyan opacity-15 rounded-full blur-[130px] animate-pulse-glow"
+                  style={{ animationDelay: "3s" }}
+                ></div>
+              </div>
+
+              <div class="absolute top-6 left-6 z-50">
+                <a
+                  href="index.html"
+                  class="flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-white/10 rounded-full border border-white/10 text-xs font-semibold tracking-wide transition-all group"
+                >
+                  <i class="fa-solid fa-arrow-left group-hover:-translate-x-1 transition-transform"></i>
+                  Kembali ke Website
+                </a>
+              </div>
+
+              <div class="flex-grow flex items-center justify-center p-6 relative z-10">
+                <div class="w-full max-w-md glassmorphism p-8 md:p-10 rounded-3xl animate-scale-up shadow-2xl relative">
+                  <div class="absolute -top-12 left-1/2 -translate-x-1/2 bg-gradient-to-r from-brandViolet to-brandCyan p-3 rounded-2xl text-white shadow-glow-violet">
+                    <i class="fa-solid fa-shapes text-2xl"></i>
+                  </div>
+
+                  <div class="text-center mt-4 mb-8">
+                    <h2 class="text-2xl font-bold font-display text-white">
+                      Admin Portal SAPA
+                    </h2>
+                    <p class="text-xs text-mutedText mt-1">
+                      TVRI Sumatera Utara
+                    </p>
+                  </div>
+
+                  {error && (
+                    <div class="p-4 mb-6 bg-red-500/10 border border-red-500/30 text-xs font-semibold text-red-400 rounded-xl flex items-center gap-3 animate-fade-in">
+                      <i class="fa-solid fa-circle-exclamation text-lg"></i>
+                      <span>{error}</span>
+                    </div>
+                  )}
+
+                  <form onSubmit={handleLogin} class="space-y-5">
+                    <div class="flex flex-col gap-1.5">
+                      <label class="text-xs font-semibold text-mutedText uppercase tracking-wider">
+                        Email
+                      </label>
+                      <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">
+                          <i class="fa-solid fa-envelope"></i>
+                        </span>
+                        <input
+                          type="email"
+                          required
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          placeholder="admin@tvrisumut.ac.id"
+                          class="w-full pl-12 pr-5 py-3.5 bg-white/5 border border-white/10 hover:border-white/20 focus:border-brandViolet rounded-xl text-white outline-none text-sm transition-all focus:ring-1 focus:ring-brandViolet"
+                        />
+                      </div>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                      <label class="text-xs font-semibold text-mutedText uppercase tracking-wider">
+                        Password
+                      </label>
+                      <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">
+                          <i class="fa-solid fa-lock"></i>
+                        </span>
+                        <input
+                          type={showPassword ? "text" : "password"}
+                          required
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          placeholder="Masukkan password admin"
+                          class="w-full pl-12 pr-12 py-3.5 bg-white/5 border border-white/10 hover:border-white/20 focus:border-brandViolet rounded-xl text-white outline-none text-sm transition-all focus:ring-1 focus:ring-brandViolet"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword(!showPassword)}
+                          class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition-colors"
+                        >
+                          <i
+                            class={`fa-solid ${showPassword ? "fa-eye-slash" : "fa-eye"}`}
+                          ></i>
+                        </button>
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={isLoading}
+                      class="w-full mt-6 py-4 bg-gradient-to-r from-brandViolet to-brandCyan hover:opacity-90 disabled:opacity-50 text-white font-bold rounded-xl text-sm transition-all duration-300 shadow-lg hover:shadow-glow-violet flex items-center justify-center gap-2"
+                    >
+                      {isLoading ? (
+                        <>
+                          <i class="fa-solid fa-spinner animate-spin"></i>
+                          Memproses...
+                        </>
+                      ) : (
+                        <>
+                          LOGIN
+                          <i class="fa-solid fa-arrow-right-to-bracket text-xs"></i>
+                        </>
+                      )}
+                    </button>
+                  </form>
+
+                  <div class="mt-8 text-center text-[10px] text-gray-600 bg-white/5 p-4 rounded-xl border border-white/5">
+                    <p class="font-bold text-gray-400 mb-1">
+                      Informasi Kredensial:
+                    </p>
+                    <p>
+                      Username:{" "}
+                      <span class="text-brandCyan font-mono">
+                        admin@tvrisumut.ac.id
+                      </span>
+                    </p>
+                    <p>
+                      Password:{" "}
+                      <span class="text-brandCyan font-mono">admin123</span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        }
+
+        // --- DASHBOARD ---
+        return (
+          <div class="relative min-h-screen flex flex-col z-10 flex-grow">
+            <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+              <div class="absolute top-0 left-0 w-full h-full tech-grid grid-mask animate-grid-move opacity-40"></div>
+              <div class="absolute top-[-10%] left-[-15%] w-[600px] h-[600px] bg-brandViolet opacity-20 rounded-full blur-[140px] animate-pulse-glow"></div>
+              <div
+                class="absolute bottom-[5%] right-[-10%] w-[500px] h-[500px] bg-brandCyan opacity-15 rounded-full blur-[130px] animate-pulse-glow"
+                style={{ animationDelay: "3s" }}
+              ></div>
+            </div>
+
+            {/* Dashboard */}
+            <div class="flex-grow flex items-start justify-center p-6 relative z-10 pt-24">
+              <div class="w-full max-w-7xl glassmorphism rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row min-h-[600px] animate-scale-up">
+                {/* Sidebar */}
+                <aside class="w-full md:w-64 bg-darkCard/80 border-r border-white/5 p-6 flex flex-col justify-between">
+                  <div class="space-y-8">
+                    <div class="flex items-center gap-3">
+                      <span class="bg-gradient-to-r from-brandViolet to-brandCyan p-2 rounded-xl text-white">
+                        <i class="fa-solid fa-shapes"></i>
+                      </span>
+                      <div>
+                        <h3 class="font-bold font-display text-base">
+                          Admin Panel
+                        </h3>
+                        <span class="text-[10px] text-brandCyan font-bold tracking-widest uppercase">
+                          SAPA
+                        </span>
+                      </div>
+                    </div>
+
+                    <nav class="space-y-2">
+                      <button
+                        onClick={() => {
+                          setActiveTab("dashboard");
+                          setSelectedPengajuan(null);
+                        }}
+                        class={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${activeTab === "dashboard" ? "bg-brandViolet text-white shadow-glow-violet" : "text-gray-400 hover:text-white hover:bg-white/5"}`}
+                      >
+                        <i class="fa-solid fa-chart-pie text-base"></i>
+                        Dashboard
+                      </button>
+                      <button
+                        onClick={() => {
+                          setActiveTab("pengajuan");
+                          setSelectedPengajuan(null);
+                        }}
+                        class={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition-all ${activeTab === "pengajuan" ? "bg-brandViolet text-white shadow-glow-violet" : "text-gray-400 hover:text-white hover:bg-white/5"}`}
+                      >
+                        <span class="flex items-center gap-3">
+                          <i class="fa-solid fa-inbox text-base"></i>
+                          Data Pengajuan
+                        </span>
+                        <span class="text-[10px] bg-brandCyan/20 text-brandCyan px-2 py-0.5 rounded-full font-bold">
+                          {stats.baru}
+                        </span>
+                      </button>
+                      <button
+                        onClick={() => {
+                          setActiveTab("layanan");
+                          setSelectedPengajuan(null);
+                        }}
+                        class={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${activeTab === "layanan" ? "bg-brandViolet text-white shadow-glow-violet" : "text-gray-400 hover:text-white hover:bg-white/5"}`}
+                      >
+                        <i class="fa-solid fa-list text-base"></i>
+                        Daftar Layanan
+                      </button>
+                    </nav>
+                  </div>
+
+                  <div class="pt-6 border-t border-white/5 space-y-4">
+                    <div class="flex items-center gap-3 px-2">
+                      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brandPink to-brandViolet flex items-center justify-center font-bold text-sm text-white">
+                        AD
+                      </div>
+                      <div>
+                        <p class="text-sm font-bold text-white">
+                          Administrator
+                        </p>
+                        <p class="text-[10px] text-mutedText">Super Access</p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={handleLogout}
+                      class="w-full py-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2"
+                    >
+                      <i class="fa-solid fa-right-from-bracket"></i>
+                      Keluar Sesi
+                    </button>
+                  </div>
+                </aside>
+
+                {/* Main Content */}
+                <main class="flex-grow p-6 md:p-8 bg-[#0a0a14]/40 overflow-y-auto max-h-[80vh]">
+                  {/* Dashboard Tab */}
+                  {activeTab === "dashboard" && (
+                    <div class="space-y-6">
+                      <div>
+                        <h1 class="text-2xl font-bold font-display text-white">
+                          Dashboard
+                        </h1>
+                        <p class="text-xs text-mutedText mt-0.5">
+                          Ringkasan data pengajuan layanan SAPA
+                        </p>
+                      </div>
+
+                      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div class="p-6 bg-darkCard border border-white/5 rounded-2xl">
+                          <p class="text-xs text-mutedText font-semibold">
+                            Total Pengajuan
+                          </p>
+                          <p class="text-3xl font-bold font-display text-white mt-1">
+                            {stats.total}
+                          </p>
+                        </div>
+                        <div class="p-6 bg-darkCard border border-white/5 rounded-2xl">
+                          <p class="text-xs text-mutedText font-semibold">
+                            Baru
+                          </p>
+                          <p class="text-3xl font-bold font-display text-brandCyan mt-1">
+                            {stats.baru}
+                          </p>
+                        </div>
+                        <div class="p-6 bg-darkCard border border-white/5 rounded-2xl">
+                          <p class="text-xs text-mutedText font-semibold">
+                            Diproses
+                          </p>
+                          <p class="text-3xl font-bold font-display text-brandViolet mt-1">
+                            {stats.diproses}
+                          </p>
+                        </div>
+                        <div class="p-6 bg-darkCard border border-white/5 rounded-2xl">
+                          <p class="text-xs text-mutedText font-semibold">
+                            Selesai
+                          </p>
+                          <p class="text-3xl font-bold font-display text-emerald-400 mt-1">
+                            {stats.selesai}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div class="p-6 bg-darkCard border border-white/5 rounded-2xl">
+                        <h4 class="font-bold text-sm text-white font-display mb-4">
+                          Pengajuan Terbaru
+                        </h4>
+                        <div class="space-y-3">
+                          {pengajuanList.slice(0, 5).map((item) => (
+                            <div
+                              key={item.id}
+                              class="flex items-center justify-between p-3 bg-white/5 rounded-xl border border-white/5 hover:border-white/10 transition-all cursor-pointer"
+                              onClick={() => {
+                                setActiveTab("pengajuan");
+                                setSelectedPengajuan(item);
+                              }}
+                            >
+                              <div>
+                                <p class="text-sm font-semibold text-white">
+                                  {item.data.nama}
+                                </p>
+                                <p class="text-xs text-mutedText">
+                                  {item.layanan} - {item.tanggal}
+                                </p>
+                              </div>
+                              <span
+                                class={`text-[9px] font-extrabold tracking-wider px-2 py-0.5 rounded-full ${item.status === "baru" ? "bg-brandCyan/20 text-brandCyan" : item.status === "diproses" ? "bg-brandViolet/20 text-brandViolet" : "bg-emerald-400/20 text-emerald-400"}`}
+                              >
+                                {item.status === "baru"
+                                  ? "Baru"
+                                  : item.status === "diproses"
+                                    ? "Diproses"
+                                    : "Selesai"}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Pengajuan Tab */}
+                  {activeTab === "pengajuan" && (
+                    <div class="space-y-6">
+                      <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                          <h1 class="text-2xl font-bold font-display text-white">
+                            Data Pengajuan
+                          </h1>
+                          <p class="text-xs text-mutedText mt-0.5">
+                            Kelola semua data pengajuan layanan
+                          </p>
+                        </div>
+                        <div class="flex flex-wrap gap-3">
+                          <select
+                            value={filterLayanan}
+                            onChange={(e) => setFilterLayanan(e.target.value)}
+                            class="px-3 py-2 bg-darkCard border border-white/10 rounded-lg text-xs text-white outline-none focus:border-brandViolet"
+                          >
+                            <option value="all">Semua Layanan</option>
+                            {LAYANAN_LIST.map((l) => (
+                              <option key={l.id} value={l.id}>
+                                {l.name}
+                              </option>
+                            ))}
+                          </select>
+                          <select
+                            value={filterStatus}
+                            onChange={(e) => setFilterStatus(e.target.value)}
+                            class="px-3 py-2 bg-darkCard border border-white/10 rounded-lg text-xs text-white outline-none focus:border-brandViolet"
+                          >
+                            <option value="all">Semua Status</option>
+                            <option value="baru">Baru</option>
+                            <option value="diproses">Diproses</option>
+                            <option value="selesai">Selesai</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-5 space-y-3 max-h-[500px] overflow-y-auto pr-2">
+                          {filteredPengajuan.length === 0 ? (
+                            <p class="text-center text-mutedText text-sm py-12">
+                              Tidak ada data pengajuan.
+                            </p>
+                          ) : (
+                            filteredPengajuan.map((item) => (
+                              <div
+                                key={item.id}
+                                onClick={() => setSelectedPengajuan(item)}
+                                class={`p-4 rounded-2xl border transition-all duration-200 cursor-pointer ${selectedPengajuan && selectedPengajuan.id === item.id ? "bg-brandViolet/10 border-brandViolet shadow-md" : "bg-darkCard/50 border-white/5 hover:border-white/10"}`}
+                              >
+                                <div class="flex justify-between items-start gap-4">
+                                  <div>
+                                    <h4 class="font-bold text-sm text-white">
+                                      {item.data.nama}
+                                    </h4>
+                                    <p class="text-[11px] text-mutedText mt-0.5">
+                                      {item.layanan}
+                                    </p>
+                                  </div>
+                                  <span
+                                    class={`text-[9px] font-extrabold tracking-wider px-2 py-0.5 rounded-full ${item.status === "baru" ? "bg-brandCyan/20 text-brandCyan" : item.status === "diproses" ? "bg-brandViolet/20 text-brandViolet" : "bg-emerald-400/20 text-emerald-400"}`}
+                                  >
+                                    {item.status === "baru"
+                                      ? "Baru"
+                                      : item.status === "diproses"
+                                        ? "Diproses"
+                                        : "Selesai"}
+                                  </span>
+                                </div>
+                                <p class="text-[11px] text-gray-500 mt-2 flex items-center gap-1.5">
+                                  <i class="fa-solid fa-clock"></i>
+                                  {item.tanggal}
+                                </p>
+                              </div>
+                            ))
+                          )}
+                        </div>
+
+                        <div class="lg:col-span-7">
+                          {selectedPengajuan ? (
+                            <div class="p-6 bg-darkCard border border-white/10 rounded-2xl space-y-4 animate-fade-in">
+                              <div class="flex justify-between items-start border-b border-white/5 pb-4">
+                                <div>
+                                  <span class="text-[10px] text-brandCyan font-bold tracking-wider uppercase">
+                                    {selectedPengajuan.tanggal}
+                                  </span>
+                                  <h3 class="text-lg font-bold font-display text-white mt-1">
+                                    {selectedPengajuan.data.nama}
+                                  </h3>
+                                  <p class="text-xs text-mutedText">
+                                    {selectedPengajuan.data.email}
+                                  </p>
+                                </div>
+                                <span
+                                  class={`text-[10px] font-extrabold tracking-wider px-2 py-0.5 rounded-full ${selectedPengajuan.status === "baru" ? "bg-brandCyan/20 text-brandCyan" : selectedPengajuan.status === "diproses" ? "bg-brandViolet/20 text-brandViolet" : "bg-emerald-400/20 text-emerald-400"}`}
+                                >
+                                  {selectedPengajuan.status === "baru"
+                                    ? "Baru"
+                                    : selectedPengajuan.status === "diproses"
+                                      ? "Diproses"
+                                      : "Selesai"}
+                                </span>
+                              </div>
+
+                              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {Object.entries(selectedPengajuan.data).map(
+                                  ([key, value]) => (
+                                    <div
+                                      key={key}
+                                      class={
+                                        key === "maksudTujuan"
+                                          ? "md:col-span-2"
+                                          : ""
+                                      }
+                                    >
+                                      <p class="text-[10px] text-gray-500 uppercase tracking-widest font-bold">
+                                        {key === "nama"
+                                          ? "Nama"
+                                          : key === "email"
+                                            ? "Email"
+                                            : key === "telepon"
+                                              ? "Telepon"
+                                              : key === "instansi"
+                                                ? "Instansi"
+                                                : key === "jenisInstitusi"
+                                                  ? "Jenis Institusi"
+                                                  : key === "alamat"
+                                                    ? "Alamat"
+                                                    : key === "maksudTujuan"
+                                                      ? "Maksud & Tujuan"
+                                                      : key === "tanggal"
+                                                        ? "Tanggal"
+                                                        : key === "waktu"
+                                                          ? "Waktu"
+                                                          : key === "lokasi"
+                                                            ? "Lokasi"
+                                                            : key === "durasi"
+                                                              ? "Durasi"
+                                                              : key ===
+                                                                  "deskripsi"
+                                                                ? "Deskripsi"
+                                                                : key
+                                                                    .charAt(0)
+                                                                    .toUpperCase() +
+                                                                  key.slice(1)}
+                                      </p>
+                                      <p class="text-sm text-white mt-0.5 break-words">
+                                        {value || "-"}
+                                      </p>
+                                    </div>
+                                  ),
+                                )}
+                              </div>
+
+                              <div class="pt-4 border-t border-white/5 flex gap-2 flex-wrap">
+                                {selectedPengajuan.status !== "diproses" &&
+                                  selectedPengajuan.status !== "selesai" && (
+                                    <button
+                                      onClick={() =>
+                                        updateStatus(
+                                          selectedPengajuan.id,
+                                          "diproses",
+                                        )
+                                      }
+                                      class="px-4 py-2 bg-brandViolet hover:bg-brandViolet/80 text-white rounded-lg text-xs font-bold transition-all"
+                                    >
+                                      Tandai Diproses
+                                    </button>
+                                  )}
+                                {selectedPengajuan.status !== "selesai" && (
+                                  <button
+                                    onClick={() =>
+                                      updateStatus(
+                                        selectedPengajuan.id,
+                                        "selesai",
+                                      )
+                                    }
+                                    class="px-4 py-2 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 rounded-lg text-xs font-bold transition-all"
+                                  >
+                                    Tandai Selesai
+                                  </button>
+                                )}
+                                {selectedPengajuan.status !== "baru" &&
+                                  selectedPengajuan.status !== "selesai" && (
+                                    <button
+                                      onClick={() =>
+                                        updateStatus(
+                                          selectedPengajuan.id,
+                                          "baru",
+                                        )
+                                      }
+                                      class="px-4 py-2 bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-400 rounded-lg text-xs font-bold transition-all"
+                                    >
+                                      Kembalikan ke Baru
+                                    </button>
+                                  )}
+                              </div>
+                            </div>
+                          ) : (
+                            <div class="h-full border border-dashed border-white/10 rounded-2xl flex flex-col items-center justify-center p-8 text-center text-mutedText">
+                              <i class="fa-solid fa-file-invoice text-4xl text-brandViolet mb-4 opacity-40"></i>
+                              <p class="text-sm">
+                                Pilih salah satu pengajuan di sisi kiri untuk
+                                melihat detail data.
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Layanan Tab */}
+                  {activeTab === "layanan" && (
+                    <div class="space-y-6">
+                      <div>
+                        <h1 class="text-2xl font-bold font-display text-white">
+                          Daftar Layanan
+                        </h1>
+                        <p class="text-xs text-mutedText mt-0.5">
+                          9 Layanan Sistem Aplikasi Publik & Aspirasi
+                        </p>
+                      </div>
+
+                      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        {LAYANAN_LIST.map((layanan) => {
+                          const count = pengajuanList.filter(
+                            (p) => p.layananId === layanan.id,
+                          ).length;
+                          const colorMap = {
+                            brandViolet:
+                              "from-brandViolet/20 to-brandViolet/5 border-brandViolet/30",
+                            brandCyan:
+                              "from-brandCyan/20 to-brandCyan/5 border-brandCyan/30",
+                            brandPink:
+                              "from-brandPink/20 to-brandPink/5 border-brandPink/30",
+                          };
+                          const iconColorMap = {
+                            brandViolet: "text-brandViolet",
+                            brandCyan: "text-brandCyan",
+                            brandPink: "text-brandPink",
+                          };
+                          return (
+                            <div
+                              key={layanan.id}
+                              class={`p-6 bg-gradient-to-br ${colorMap[layanan.color]} border rounded-2xl transition-all hover:scale-[1.02]`}
+                            >
+                              <div class="flex items-center gap-3 mb-3">
+                                <i
+                                  class={`${layanan.icon} text-2xl ${iconColorMap[layanan.color]}`}
+                                ></i>
+                                <h3 class="font-bold text-sm text-white">
+                                  {layanan.name}
+                                </h3>
+                              </div>
+                              <div class="flex justify-between items-center">
+                                <span class="text-xs text-mutedText">
+                                  Total Pengajuan
+                                </span>
+                                <span class="text-xl font-bold font-display text-white">
+                                  {count}
+                                </span>
+                              </div>
+                              <button
+                                onClick={() => {
+                                  setActiveTab("pengajuan");
+                                  setFilterLayanan(layanan.id.toString());
+                                  setSelectedPengajuan(null);
+                                }}
+                                class="mt-3 w-full py-2 bg-white/5 hover:bg-white/10 text-xs font-semibold text-white rounded-lg transition-all"
+                              >
+                                Lihat Pengajuan
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </main>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div class="py-4 border-t border-white/5 text-center text-xs text-gray-600 relative z-10 bg-[#030305]/50 backdrop-blur-md">
+              <p>© 2026 IT TEKNIK TVRI Sumatera Utara - Admin Portal SAPA</p>
+            </div>
+          </div>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
